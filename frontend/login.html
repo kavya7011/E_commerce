@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — NexCart</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body { background: linear-gradient(135deg, var(--dark-2) 0%, #2a1a4e 100%); min-height: 100vh; display: flex; flex-direction: column; }
+    .auth-page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+    .auth-card { background: var(--white); border-radius: var(--radius-xl); padding: 48px 44px; width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); }
+    .auth-logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-bottom: 32px; justify-content: center; }
+    .auth-logo .brand-icon { width: 42px; height: 42px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; }
+    .auth-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; text-align: center; }
+    .auth-subtitle { color: var(--text-muted); text-align: center; margin-bottom: 32px; font-size: .9rem; }
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: .8rem; margin: 8px 0; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .auth-footer { text-align: center; font-size: .875rem; margin-top: 24px; color: var(--text-muted); }
+    .auth-footer a { color: var(--primary); font-weight: 700; }
+    .input-icon-wrap { position: relative; }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1rem; pointer-events: none; }
+    .input-icon-wrap .form-control { padding-left: 40px; }
+    .password-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--gray-4); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="brand-icon">N</div>
+        NexCart
+      </div>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-subtitle">Sign in to your account to continue shopping</p>
+
+      <form class="auth-form" id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">✉️</span>
+            <input class="form-control" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between">
+            Password
+            <a href="#" style="font-size:.8rem;color:var(--primary);font-weight:600">Forgot password?</a>
+          </label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔑</span>
+            <input class="form-control" type="password" id="password-input" name="password" placeholder="Your password" required autocomplete="current-password">
+            <span class="password-toggle" onclick="togglePassword()">Show</span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:8px">Sign In →</button>
+      </form>
+
+      <div class="auth-divider">or continue with</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline btn-full" onclick="showToast('Social login coming soon!','info')">🌐 Google</button>
+        <button class="btn btn-outline btn-full" onclick="showToast('Social login coming soon!','info')">🐙 GitHub</button>
+      </div>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="register.html">Create one free →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('password-input');
+      const btn = document.querySelector('.password-toggle');
+      if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+      else { input.type = 'password'; btn.textContent = 'Show'; }
+    }
+    document.addEventListener('DOMContentLoaded', initLoginForm);
+  </script>
+</body>
+</html>

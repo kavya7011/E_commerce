@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — NexCart</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body { background: linear-gradient(135deg, var(--dark-2) 0%, #2a1a4e 100%); min-height: 100vh; display: flex; flex-direction: column; }
+    .auth-page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+    .auth-card { background: var(--white); border-radius: var(--radius-xl); padding: 48px 44px; width: 100%; max-width: 460px; box-shadow: var(--shadow-lg); }
+    .auth-logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-bottom: 32px; justify-content: center; }
+    .auth-logo .brand-icon { width: 42px; height: 42px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; }
+    .auth-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; text-align: center; }
+    .auth-subtitle { color: var(--text-muted); text-align: center; margin-bottom: 32px; font-size: .9rem; }
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+    .auth-footer { text-align: center; font-size: .875rem; margin-top: 24px; color: var(--text-muted); }
+    .auth-footer a { color: var(--primary); font-weight: 700; }
+    .input-icon-wrap { position: relative; }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1rem; pointer-events: none; }
+    .input-icon-wrap .form-control { padding-left: 40px; }
+    .password-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--gray-4); font-size: .85rem; }
+    .password-strength { height: 4px; border-radius: 2px; margin-top: 6px; background: var(--gray-3); transition: all .3s; }
+    .strength-text { font-size: .75rem; color: var(--text-muted); margin-top: 4px; }
+    .perks { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .perk { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="brand-icon">N</div>
+        NexCart
+      </div>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">Join thousands of happy shoppers today</p>
+
+      <div class="perks">
+        <div class="perk">✅ Free shipping over $50</div>
+        <div class="perk">🔄 Easy returns</div>
+        <div class="perk">🔒 Secure checkout</div>
+        <div class="perk">⚡ Exclusive deals</div>
+      </div>
+
+      <form class="auth-form" id="register-form" novalidate>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-control" type="text" name="name" placeholder="John Smith" required autocomplete="name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">✉️</span>
+            <input class="form-control" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔑</span>
+            <input class="form-control" type="password" id="reg-password" name="password" placeholder="Min. 6 characters" required autocomplete="new-password" oninput="checkStrength(this.value)">
+            <span class="password-toggle" onclick="togglePass('reg-password',this)">Show</span>
+          </div>
+          <div class="password-strength" id="strength-bar"></div>
+          <div class="strength-text" id="strength-text"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input class="form-control" type="password" id="reg-confirm" name="confirm" placeholder="Repeat your password" required autocomplete="new-password">
+            <span class="password-toggle" onclick="togglePass('reg-confirm',this)">Show</span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:8px">Create Account 🎉</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign in →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+      else { input.type = 'password'; btn.textContent = 'Show'; }
+    }
+    function checkStrength(pw) {
+      const bar = document.getElementById('strength-bar');
+      const txt = document.getElementById('strength-text');
+      let score = 0;
+      if (pw.length >= 6) score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+      const levels = [
+        { color: '#ef4444', label: 'Very weak', width: '20%' },
+        { color: '#f97316', label: 'Weak', width: '40%' },
+        { color: '#eab308', label: 'Fair', width: '60%' },
+        { color: '#22c55e', label: 'Strong', width: '80%' },
+        { color: '#16a34a', label: 'Very strong', width: '100%' },
+      ];
+      const lvl = levels[Math.min(score, 4)];
+      bar.style.background = lvl.color;
+      bar.style.width = lvl.width;
+      bar.style.maxWidth = '100%';
+      txt.textContent = pw.length ? `Strength: ${lvl.label}` : '';
+      txt.style.color = lvl.color;
+    }
+    document.addEventListener('DOMContentLoaded', initRegisterForm);
+  </script>
+</body>
+</html>

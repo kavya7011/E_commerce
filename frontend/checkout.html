@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — NexCart</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .checkout-layout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
+    .checkout-box { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 32px; }
+    .checkout-item { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .checkout-item:last-child { border: none; }
+    .checkout-item img { width: 60px; height: 60px; object-fit: cover; border-radius: var(--radius-sm); background: var(--gray-2); }
+    .checkout-item-info { flex: 1; }
+    .checkout-item-name { font-weight: 700; font-size: .9rem; }
+    .checkout-item-qty { font-size: .8rem; color: var(--text-muted); }
+    .checkout-item-price { font-weight: 800; font-size: .95rem; }
+    .checkout-totals { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .checkout-total-row { display: flex; justify-content: space-between; font-size: .875rem; padding: 5px 0; }
+    .checkout-total-row.grand { font-weight: 800; font-size: 1.1rem; border-top: 2px solid var(--border); padding-top: 12px; margin-top: 8px; }
+    .payment-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .payment-method { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: border-color var(--transition); font-size: .9rem; }
+    .payment-method.active { border-color: var(--primary); background: var(--primary-light); }
+    .payment-method-icon { font-size: 1.4rem; }
+    .payment-badge { margin-left: auto; background: var(--success); color: white; border-radius: 999px; padding: 2px 10px; font-size: .7rem; font-weight: 700; }
+    /* Success */
+    #order-success { text-align: center; padding: 60px 24px; }
+    .success-icon { font-size: 5rem; margin-bottom: 20px; }
+    .success-animation { animation: popIn .5s cubic-bezier(.175,.885,.32,1.275); }
+    @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="navbar-brand"><div class="brand-icon">N</div>NexCart</a>
+      <div class="navbar-actions">
+        <a href="cart.html" class="nav-btn">🛒<span class="nav-badge" id="cart-badge" style="display:none">0</span></a>
+        <div id="nav-auth-area" style="display:flex;gap:8px;align-items:center"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <h1>Checkout 🔒</h1>
+      <p>Secure checkout powered by NexCart</p>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container-sm">
+      <!-- Progress Steps -->
+      <div class="steps" style="margin-bottom:36px">
+        <div class="step active" id="step-indicator-1">
+          <div class="step-circle">1</div>
+          <div class="step-label">Shipping</div>
+        </div>
+        <div class="step" id="step-indicator-2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Review</div>
+        </div>
+        <div class="step" id="step-indicator-3">
+          <div class="step-circle">3</div>
+          <div class="step-label">Payment</div>
+        </div>
+      </div>
+
+      <!-- Order Success Screen -->
+      <div id="order-success" style="display:none">
+        <div class="checkout-box" style="text-align:center;padding:60px 32px">
+          <div class="success-icon success-animation">🎉</div>
+          <h2 style="margin-bottom:10px">Order Placed Successfully!</h2>
+          <p style="color:var(--text-muted);margin-bottom:16px">Your order <strong id="success-order-id"></strong> has been confirmed.</p>
+          <p style="color:var(--text-muted);margin-bottom:32px">You'll receive a confirmation email shortly. Redirecting to your orders…</p>
+          <a href="orders.html" class="btn btn-primary btn-lg">View My Orders →</a>
+        </div>
+      </div>
+
+      <div id="checkout-form">
+        <div class="checkout-layout">
+          <!-- Left side -->
+          <div>
+            <!-- Step 1: Shipping -->
+            <div class="checkout-box checkout-step-panel" id="step-panel-1">
+              <h3 style="margin-bottom:24px">📍 Shipping Address</h3>
+              <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label">Street Address *</label>
+                <input class="form-control" id="street" placeholder="123 Main Street">
+              </div>
+              <div class="form-row" style="margin-bottom:16px">
+                <div class="form-group">
+                  <label class="form-label">City *</label>
+                  <input class="form-control" id="city" placeholder="New York">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">State *</label>
+                  <input class="form-control" id="state" placeholder="NY">
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom:24px">
+                <div class="form-group">
+                  <label class="form-label">ZIP Code *</label>
+                  <input class="form-control" id="zip" placeholder="10001">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Country *</label>
+                  <input class="form-control" id="country" placeholder="United States">
+                </div>
+              </div>
+              <button class="btn btn-primary btn-full btn-lg" onclick="nextStep()">Continue to Review →</button>
+            </div>
+
+            <!-- Step 2: Order Review -->
+            <div class="checkout-box checkout-step-panel" style="display:none" id="step-panel-2">
+              <h3 style="margin-bottom:24px">📋 Order Review</h3>
+              <div id="order-review-items"></div>
+              <div style="display:flex;gap:12px;margin-top:24px">
+                <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+                <button class="btn btn-primary btn-lg" style="flex:1" onclick="nextStep()">Continue to Payment →</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Payment -->
+            <div class="checkout-box checkout-step-panel" style="display:none" id="step-panel-3">
+              <h3 style="margin-bottom:24px">💳 Payment</h3>
+              <div class="payment-methods">
+                <div class="payment-method active" onclick="selectPayment(this)">
+                  <span class="payment-method-icon">💳</span>
+                  <div>
+                    <div style="font-weight:700">Credit / Debit Card</div>
+                    <div style="font-size:.8rem;color:var(--text-muted)">Visa, Mastercard, Amex</div>
+                  </div>
+                  <span class="payment-badge">Recommended</span>
+                </div>
+                <div class="payment-method" onclick="selectPayment(this)">
+                  <span class="payment-method-icon">🏦</span>
+                  <div>
+                    <div style="font-weight:700">Bank Transfer</div>
+                    <div style="font-size:.8rem;color:var(--text-muted)">Direct from your bank</div>
+                  </div>
+                </div>
+                <div class="payment-method" onclick="selectPayment(this)">
+                  <span class="payment-method-icon">💰</span>
+                  <div>
+                    <div style="font-weight:700">Cash on Delivery</div>
+                    <div style="font-size:.8rem;color:var(--text-muted)">Pay when delivered</div>
+                  </div>
+                </div>
+              </div>
+              <div style="background:var(--primary-light);border-radius:var(--radius-sm);padding:14px;font-size:.85rem;color:var(--primary);margin-bottom:24px">
+                🔒 <strong>Mock Payment:</strong> This is a demo store. No real payment is processed.
+              </div>
+              <div style="display:flex;gap:12px">
+                <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+                <button class="btn btn-primary btn-lg" id="place-order-btn" style="flex:1" onclick="placeOrder()">
+                  🎯 Place Order
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Summary -->
+          <div>
+            <div class="checkout-box" style="position:sticky;top:88px">
+              <h3 style="margin-bottom:16px">🧾 Order Summary</h3>
+              <div id="order-review-items-sidebar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/checkout.js"></script>
+  <script>
+    function selectPayment(el) {
+      document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+      el.classList.add('active');
+    }
+    // Sync step indicators
+    const origSetStep = setStep;
+    // Override setStep to also update indicators
+    window.setStep = function(step) {
+      currentStep = step;
+      document.querySelectorAll('.checkout-step-panel').forEach((el, i) => {
+        el.style.display = (i + 1 === step) ? '' : 'none';
+      });
+      for (let i = 1; i <= 3; i++) {
+        const ind = document.getElementById(`step-indicator-${i}`);
+        if (!ind) continue;
+        ind.classList.remove('active', 'completed');
+        if (i === step) ind.classList.add('active');
+        if (i < step) ind.classList.add('completed');
+        const circle = ind.querySelector('.step-circle');
+        if (circle) circle.textContent = i < step ? '✓' : i;
+      }
+      // Mirror order review to sidebar
+      if (step >= 2 && cartData) {
+        document.getElementById('order-review-items-sidebar').innerHTML =
+          document.getElementById('order-review-items').innerHTML;
+      }
+    };
+  </script>
+</body>
+</html>

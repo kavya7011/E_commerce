@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — NexCart</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .admin-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+    .admin-sidebar { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; position: sticky; top: 88px; }
+    .admin-tab { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: .9rem; font-weight: 600; cursor: pointer; transition: all var(--transition); width: 100%; color: var(--text-muted); }
+    .admin-tab:hover { background: var(--gray-1); color: var(--text); }
+    .admin-tab.active { background: var(--primary-light); color: var(--primary); }
+    .admin-panel { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 28px; }
+    .admin-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .admin-panel-title { font-size: 1.15rem; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); padding: 10px 12px; background: var(--gray-1); border-bottom: 2px solid var(--border); }
+    td { padding: 14px 12px; border-bottom: 1px solid var(--gray-2); font-size: .875rem; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gray-1); }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--white); border-radius: var(--radius-lg); padding: 32px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+    .form-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 900px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { position: static; } .form-row3 { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="navbar-brand"><div class="brand-icon">N</div>NexCart</a>
+      <div class="navbar-actions">
+        <div id="nav-auth-area" style="display:flex;gap:8px;align-items:center"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <h1>⚙️ Admin Panel</h1>
+      <p>Manage products, orders, and store settings</p>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="admin-layout">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+          <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:12px;padding:0 6px">Navigation</div>
+          <button class="admin-tab active" id="tab-products" onclick="switchTab('products')">📦 Products</button>
+          <button class="admin-tab" id="tab-orders" onclick="switchTab('orders')">🧾 Orders</button>
+          <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border)">
+            <button class="btn btn-outline btn-sm btn-full" onclick="seedProducts()">🌱 Seed Products</button>
+          </div>
+        </div>
+
+        <!-- Main -->
+        <div>
+          <!-- Products Panel -->
+          <div class="admin-panel" id="panel-products">
+            <div class="admin-panel-header">
+              <div class="admin-panel-title">Products Management</div>
+              <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Image</th><th>Name / Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-products-table">
+                  <tr><td colspan="6" style="text-align:center;padding:32px"><div class="spinner"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Orders Panel -->
+          <div class="admin-panel" id="panel-orders" style="display:none">
+            <div class="admin-panel-header">
+              <div class="admin-panel-title">Orders Management</div>
+              <select class="form-control" style="width:auto;padding:8px 12px" onchange="loadAdminOrders(this.value)">
+                <option value="">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Update Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-table">
+                  <tr><td colspan="6" style="text-align:center;padding:32px"><div class="spinner"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Modal -->
+  <div class="modal-overlay" id="product-modal" style="display:none" onclick="if(event.target===this)closeProductModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h3 id="product-form-title">Add Product</h3>
+        <button class="btn btn-ghost btn-icon" onclick="closeProductModal()">✕</button>
+      </div>
+      <form id="product-form">
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Product Name *</label>
+          <input class="form-control" name="pname" required placeholder="e.g. Wireless Headphones">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Description *</label>
+          <textarea class="form-control" name="pdesc" rows="3" required placeholder="Describe your product…" style="resize:vertical"></textarea>
+        </div>
+        <div class="form-row3" style="margin-bottom:14px">
+          <div class="form-group">
+            <label class="form-label">Price ($) *</label>
+            <input class="form-control" type="number" name="pprice" step="0.01" min="0" required placeholder="29.99">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock *</label>
+            <input class="form-control" type="number" name="pstock" min="0" required placeholder="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Discount (%)</label>
+            <input class="form-control" type="number" name="pdiscount" min="0" max="100" placeholder="0">
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:14px">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <input class="form-control" name="pcategory" required placeholder="Electronics">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Brand</label>
+            <input class="form-control" name="pbrand" placeholder="BrandName">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Image URL</label>
+          <input class="form-control" name="pimage" placeholder="https://example.com/image.jpg">
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:24px;cursor:pointer;font-weight:600;font-size:.9rem">
+          <input type="checkbox" name="pfeatured" style="width:18px;height:18px;accent-color:var(--primary)">
+          ⭐ Mark as Featured
+        </label>
+        <div style="display:flex;gap:12px">
+          <button type="button" class="btn btn-ghost btn-full" onclick="closeProductModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-full">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Override openAddProduct / closeProductModal to use overlay display
+    const origOpen = openAddProduct;
+    const origClose = closeProductModal;
+    window.openAddProduct = function() {
+      editingProductId = null;
+      document.getElementById('product-form-title').textContent = 'Add New Product';
+      document.getElementById('product-form').reset();
+      document.getElementById('product-modal').style.display = 'flex';
+    };
+    window.openEditProduct = async function(id) {
+      editingProductId = id;
+      document.getElementById('product-form-title').textContent = 'Edit Product';
+      try {
+        const { product: p } = await apiRequest(`/products/${id}`);
+        const f = document.getElementById('product-form');
+        f.pname.value = p.name; f.pdesc.value = p.description;
+        f.pprice.value = p.price; f.pcategory.value = p.category;
+        f.pimage.value = p.imageUrl; f.pstock.value = p.stock;
+        f.pbrand.value = p.brand || ''; f.pdiscount.value = p.discount || 0;
+        f.pfeatured.checked = p.featured;
+        document.getElementById('product-modal').style.display = 'flex';
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+    window.closeProductModal = function() {
+      document.getElementById('product-modal').style.display = 'none';
+    };
+  </script>
+</body>
+</html>
